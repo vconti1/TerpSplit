@@ -8,7 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-
+//test comment for push
 class MainActivity : AppCompatActivity() {
 
     private lateinit var usernameInput: EditText
