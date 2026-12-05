@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TerpSplit">
         <activity
-            android:name=".MainActivity"
+            android:name=".SignInActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -27,6 +27,14 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ViewBillActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".SignUpActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
