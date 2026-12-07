@@ -1,14 +1,11 @@
 
 package com.example.terpsplit
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.Log
-import android.util.Patterns
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -57,14 +54,12 @@ class CreateBillActivity : AppCompatActivity() {
 
     private class ParticipantInput(
         val usernameInput: EditText,
-        val emailInput: EditText,
         val percentageInput: EditText,
         val seekBar: SeekBar
     )
 
     private data class ParticipantDraft(
         val username: String,
-        val email: String,
         val percentage: BigDecimal,
         val amountOwed: BigDecimal
     )
@@ -101,10 +96,6 @@ class CreateBillActivity : AppCompatActivity() {
             R.id.participantUsernameInput
         )
 
-        val firstEmail = findViewById<EditText>(
-            R.id.participantEmailInput
-        )
-
         val firstPercentage = findViewById<EditText>(
             R.id.participantPercentageInput
         )
@@ -119,7 +110,6 @@ class CreateBillActivity : AppCompatActivity() {
         participantFields.add(
             ParticipantInput(
                 firstUsername,
-                firstEmail,
                 firstPercentage,
                 firstSeekBar
             )
@@ -207,20 +197,19 @@ class CreateBillActivity : AppCompatActivity() {
         allocationStatusText.text = "Total allocated: $total%"
     }
 
-
     private fun addParticipantRow() {
 
         val participantLayout = LinearLayout(this)
         participantLayout.orientation = LinearLayout.VERTICAL
 
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+
         val usernameInput = EditText(this)
         usernameInput.hint = "Username"
-        usernameInput.inputType = InputType.TYPE_CLASS_TEXT
-
-        val emailInput = EditText(this)
-        emailInput.hint = "Email address"
-        emailInput.inputType = InputType.TYPE_CLASS_TEXT or
-                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        usernameInput.inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_VARIATION_PERSON_NAME
 
         val percentageInput = EditText(this)
         percentageInput.hint = "Percent (%)"
@@ -231,9 +220,24 @@ class CreateBillActivity : AppCompatActivity() {
         seekBar.max = 100
         seekBar.progress = 0
 
-        participantLayout.addView(usernameInput)
-        participantLayout.addView(emailInput)
-        participantLayout.addView(percentageInput)
+        val usernameParams = LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            2f
+        )
+
+        val percentageParams = LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1f
+        )
+
+        percentageParams.marginStart = dp(10)
+
+        row.addView(usernameInput, usernameParams)
+        row.addView(percentageInput, percentageParams)
+
+        participantLayout.addView(row)
         participantLayout.addView(seekBar)
 
         participantContainer.addView(participantLayout)
@@ -241,7 +245,6 @@ class CreateBillActivity : AppCompatActivity() {
         participantFields.add(
             ParticipantInput(
                 usernameInput,
-                emailInput,
                 percentageInput,
                 seekBar
             )
@@ -250,7 +253,6 @@ class CreateBillActivity : AppCompatActivity() {
         setupSeekBar(percentageInput, seekBar)
         updatePercentageTotal()
     }
-
 
     private fun showReceiptOptions() {
 
@@ -298,15 +300,9 @@ class CreateBillActivity : AppCompatActivity() {
         for (participant in participantFields) {
 
             val name = participant.usernameInput.text.toString().trim()
-            val email = participant.emailInput.text.toString().trim()
 
             if (name.isEmpty()) {
                 participant.usernameInput.error = "Enter a username"
-                return
-            }
-
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                participant.emailInput.error = "Enter a valid email"
                 return
             }
 
@@ -332,7 +328,6 @@ class CreateBillActivity : AppCompatActivity() {
             participants.add(
                 ParticipantDraft(
                     name,
-                    email,
                     percentage,
                     amountOwed
                 )
@@ -363,42 +358,11 @@ class CreateBillActivity : AppCompatActivity() {
         Log.d("CreateBillActivity", "Receipt URI: $receiptUri")
         Log.d("CreateBillActivity", "Receipt bitmap: ${receiptBitmap != null}")
 
-        sendInvitations(participants, description)
-    }
-
-    private fun sendInvitations(
-        participants: List<ParticipantDraft>,
-        description: String
-    ) {
-
-        val emails = participants.map { it.email }.toTypedArray()
-
-        val message = "Hi!\n\n" +
-                "$username invited you to view a bill on TerpSplit.\n\n" +
-                "Bill: $description\n" +
-                "List key: $listKey\n\n" +
-                "Open TerpSplit and enter the list key to view the bill."
-
-        val intent = Intent(Intent.ACTION_SENDTO)
-
-        intent.data = Uri.parse("mailto:")
-
-        intent.putExtra(Intent.EXTRA_BCC, emails)
-        intent.putExtra(
-            Intent.EXTRA_SUBJECT,
-            "TerpSplit Bill Invitation"
-        )
-        intent.putExtra(Intent.EXTRA_TEXT, message)
-
-        try {
-            startActivity(Intent.createChooser(intent, "Send invitations"))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(
-                this,
-                "No email application found",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+        Toast.makeText(
+            this,
+            "Bill validated! Firebase is not connected yet.",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun dp(value: Int): Int {

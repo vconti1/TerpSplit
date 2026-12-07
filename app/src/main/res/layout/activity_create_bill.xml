@@ -1,9 +1,9 @@
 
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:scrollbars="vertical"
     android:background="#FFFFFF">
 
     <LinearLayout
@@ -86,14 +86,6 @@
 
             </LinearLayout>
 
-            <EditText
-                android:id="@+id/participantEmailInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Email address"
-                android:inputType="textEmailAddress"
-                android:layout_marginBottom="8dp" />
-
             <SeekBar
                 android:id="@+id/participantPercentageSeekBar"
                 android:layout_width="match_parent"
@@ -111,7 +103,6 @@
             android:text="Add Participant"
             android:layout_marginBottom="16dp" />
 
-        <!-- Percentage Allocation -->
         <TextView
             android:id="@+id/allocationStatusText"
             android:layout_width="match_parent"
@@ -119,7 +110,6 @@
             android:text="Total allocated: 0%"
             android:textSize="16sp"
             android:layout_marginBottom="4dp" />
-
 
         <ProgressBar
             android:id="@+id/percentageProgressBar"
@@ -177,6 +167,5 @@
             android:textSize="16sp" />
 
     </LinearLayout>
-
 
 </ScrollView>
