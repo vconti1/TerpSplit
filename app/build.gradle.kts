@@ -55,5 +55,6 @@ dependencies {
     //added
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.android.gms:play-services-ads:25.5.0")
 }
