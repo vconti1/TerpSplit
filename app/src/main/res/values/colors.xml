@@ -3,4 +3,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="blue" >#3582ED</color>
+    <color name="MDRed" >#E21833</color>
+    <color name="MDGold" >#FFD200</color>
 </resources>
