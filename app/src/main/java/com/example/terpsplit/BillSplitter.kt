@@ -49,7 +49,7 @@ object BillSplitter {
         }
 
         return shares.mapIndexed { i, share ->
-            Participant(share.name.trim(), share.percentage, amounts[i] / 100.0)
+            Participant(share.name.trim(), share.percentage, amounts[i])
         }
     }
 }
