@@ -12,10 +12,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.ProgressBar
+import android.widget.SeekBar
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -25,11 +25,8 @@ import java.math.RoundingMode
 
 class CreateBillActivity : AppCompatActivity() {
 
-    private lateinit var fireBaseHelper: FireBaseHelper
-    private lateinit var bill : Bill
     private var username = ""
     private var listKey = ""
-
 
     private lateinit var billDescriptionInput: EditText
     private lateinit var billTotalInput: EditText
@@ -60,19 +57,12 @@ class CreateBillActivity : AppCompatActivity() {
         val seekBar: SeekBar
     )
 
-//    private data class ParticipantDraft(
-//        val username: String,
-//        val percentage: BigDecimal,
-//        val amountOwed: BigDecimal
-//    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_bill)
-        fireBaseHelper = FireBaseHelper()
+
         username = intent.getStringExtra("username") ?: ""
         listKey = intent.getStringExtra("listKey") ?: ""
-
 
         if (username.isBlank() || listKey.isBlank()) {
             Toast.makeText(this, "Missing information", Toast.LENGTH_SHORT).show()
@@ -200,7 +190,7 @@ class CreateBillActivity : AppCompatActivity() {
             percentageProgressBar.progress = total
         }
 
-        allocationStatusText.text = "Total allocated: $total%"
+        allocationStatusText.text = "Total allocated: " + total + "%"
     }
 
     private fun addParticipantRow() {
@@ -292,9 +282,9 @@ class CreateBillActivity : AppCompatActivity() {
             return
         }
 
-        val total = totalText.toBigDecimalOrNull()
+        val totalAmount = totalText.toBigDecimalOrNull()
 
-        if (total == null || total <= BigDecimal.ZERO) {
+        if (totalAmount == null || totalAmount <= BigDecimal.ZERO) {
             billTotalInput.error = "Enter a valid bill amount"
             return
         }
@@ -325,21 +315,19 @@ class CreateBillActivity : AppCompatActivity() {
 
             percentageTotal += percentage
 
-            val amountOwedCents = total
+            val amountOwed = totalAmount
                 .multiply(BigDecimal(percentage))
-                .setScale(0, RoundingMode.HALF_UP)
-                .toLong()
+                .movePointLeft(2)
+                .setScale(2, RoundingMode.HALF_UP)
+                .toDouble()
 
-            participants.add(
-                Participant(
-                    name,
-                    percentage,
-                    amountOwedCents,
-                    false
-                )
+            val person = Participant(
+                name,
+                percentage,
+                amountOwed
             )
 
-           // participants.add(person)
+            participants.add(person)
         }
 
         if (percentageTotal != 100) {
@@ -351,30 +339,20 @@ class CreateBillActivity : AppCompatActivity() {
             return
         }
 
-        Log.d("CreateBillActivity", "Creator: $username")
-        Log.d("CreateBillActivity", "List key: $listKey")
-        Log.d("CreateBillActivity", "Description: $description")
-        Log.d("CreateBillActivity", "Total: $total")
-
-        bill = Bill(
-            listKey,
-            username,
-            description,
-            total.toDouble(),
-            participants,
-        )
-        fireBaseHelper.createBill(bill)
-
+        Log.w("CreateBillActivity", "Creator: " + username)
+        Log.w("CreateBillActivity", "List key: " + listKey)
+        Log.w("CreateBillActivity", "Description: " + description)
+        Log.w("CreateBillActivity", "Total: " + totalAmount)
 
         for (person in participants) {
-            Log.d(
+            Log.w(
                 "CreateBillActivity",
-                "${person.name}: ${person.percentage}% = $${person.amountOwedCents / 100.0}"
+                person.name + ": " + person.percentage + "% = $" + person.amountOwed
             )
         }
 
-        Log.d("CreateBillActivity", "Receipt URI: $receiptUri")
-        Log.d("CreateBillActivity", "Receipt bitmap: ${receiptBitmap != null}")
+        Log.w("CreateBillActivity", "Receipt URI: " + receiptUri)
+        Log.w("CreateBillActivity", "Receipt bitmap: " + (receiptBitmap != null))
 
         Toast.makeText(
             this,
