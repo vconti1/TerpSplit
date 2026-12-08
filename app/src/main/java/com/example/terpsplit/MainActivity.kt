@@ -62,6 +62,8 @@ class MainActivity : AppCompatActivity() {
         //load the ad
         adView.loadAd(request)
 
+
+
     }
 
     private fun openScreen(destination: Class<out AppCompatActivity>) {
@@ -83,7 +85,30 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, destination)
         intent.putExtra("username", username)
         intent.putExtra("listKey", listKey)
-        startActivity(intent)
+        if (destination == CreateBillActivity::class.java) {
+            if (listKey.contains('/')) {
+                listKeyInput.error = "A list key cannot contain /"
+                return
+            }
+
+            val createButton = findViewById<Button>(R.id.createListButton)
+            createButton.isEnabled = false
+
+            FireBaseHelper().checkBillKey(listKey)
+                .addOnCompleteListener(this) { task ->
+                    createButton.isEnabled = true
+
+                    if (!task.isSuccessful) {
+                        listKeyInput.error = "Could not check this key. Try again."
+                    } else if (task.result.exists()) {
+                        listKeyInput.error = "That list key is already in use"
+                    } else {
+                        startActivity(intent)
+                    }
+                }
+        } else {
+            startActivity(intent)
+        }
     }
 
 
