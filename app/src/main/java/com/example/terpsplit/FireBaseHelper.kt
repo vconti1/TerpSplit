@@ -6,18 +6,12 @@ class FireBaseHelper {
         private val db = FirebaseFirestore.getInstance()
 
         fun createBill(
-            bill: Bill,
-            onSuccess: (String) -> Unit,
-            onFailure: (Exception) -> Unit
+            bill: Bill
+
         ) {
             db.collection("Bills")
                 .add(bill)
-                .addOnSuccessListener { document ->
-                    onSuccess(document.id)
-                }
-                .addOnFailureListener { exception ->
-                    onFailure(exception)
-                }
+
         }
 
     }

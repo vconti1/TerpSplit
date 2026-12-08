@@ -12,10 +12,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
 import android.widget.ProgressBar
 import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -362,9 +362,8 @@ class CreateBillActivity : AppCompatActivity() {
             description,
             total.toDouble(),
             participants,
-
-
         )
+        fireBaseHelper.createBill(bill)
 
 
         for (person in participants) {
