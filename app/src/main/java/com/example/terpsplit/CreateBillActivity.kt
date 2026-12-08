@@ -25,8 +25,11 @@ import java.math.RoundingMode
 
 class CreateBillActivity : AppCompatActivity() {
 
+    private lateinit var fireBaseHelper: FireBaseHelper
+    private lateinit var bill : Bill
     private var username = ""
     private var listKey = ""
+
 
     private lateinit var billDescriptionInput: EditText
     private lateinit var billTotalInput: EditText
@@ -57,12 +60,19 @@ class CreateBillActivity : AppCompatActivity() {
         val seekBar: SeekBar
     )
 
+//    private data class ParticipantDraft(
+//        val username: String,
+//        val percentage: BigDecimal,
+//        val amountOwed: BigDecimal
+//    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_bill)
-
+        fireBaseHelper = FireBaseHelper()
         username = intent.getStringExtra("username") ?: ""
         listKey = intent.getStringExtra("listKey") ?: ""
+
 
         if (username.isBlank() || listKey.isBlank()) {
             Toast.makeText(this, "Missing information", Toast.LENGTH_SHORT).show()
@@ -320,14 +330,16 @@ class CreateBillActivity : AppCompatActivity() {
                 .setScale(0, RoundingMode.HALF_UP)
                 .toLong()
 
-            // Create a Participant object using its constructor
-            val person = Participant(
-                name,
-                percentage,
-                amountOwedCents
+            participants.add(
+                Participant(
+                    name,
+                    percentage,
+                    amountOwedCents,
+                    false
+                )
             )
 
-            participants.add(person)
+           // participants.add(person)
         }
 
         if (percentageTotal != 100) {
@@ -343,6 +355,17 @@ class CreateBillActivity : AppCompatActivity() {
         Log.d("CreateBillActivity", "List key: $listKey")
         Log.d("CreateBillActivity", "Description: $description")
         Log.d("CreateBillActivity", "Total: $total")
+
+        bill = Bill(
+            listKey,
+            username,
+            description,
+            total.toDouble(),
+            participants,
+
+
+        )
+
 
         for (person in participants) {
             Log.d(

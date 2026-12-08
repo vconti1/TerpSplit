@@ -4,7 +4,7 @@ data class Bill(
     val listKey: String = "",
     val creatorName: String = "",
     val description: String = "",
-    val totalCents: Long = 0L,
+    val total: Double = 0.0,
     val participants: List<Participant> = emptyList(),
     val receiptReference: String? = null
 )
