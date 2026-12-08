@@ -1,4 +1,3 @@
-
 package com.example.terpsplit
 
 import android.graphics.Bitmap
@@ -56,12 +55,6 @@ class CreateBillActivity : AppCompatActivity() {
         val usernameInput: EditText,
         val percentageInput: EditText,
         val seekBar: SeekBar
-    )
-
-    private data class ParticipantDraft(
-        val username: String,
-        val percentage: BigDecimal,
-        val amountOwed: BigDecimal
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -155,7 +148,10 @@ class CreateBillActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupSeekBar(percentageInput: EditText, seekBar: SeekBar) {
+    private fun setupSeekBar(
+        percentageInput: EditText,
+        seekBar: SeekBar
+    ) {
 
         percentageInput.setText(seekBar.progress.toString())
 
@@ -293,9 +289,9 @@ class CreateBillActivity : AppCompatActivity() {
             return
         }
 
-        val participants = mutableListOf<ParticipantDraft>()
+        val participants = mutableListOf<Participant>()
 
-        var percentageTotal = BigDecimal.ZERO
+        var percentageTotal = 0
 
         for (participant in participantFields) {
 
@@ -306,11 +302,9 @@ class CreateBillActivity : AppCompatActivity() {
                 return
             }
 
-            val percentage = BigDecimal(
-                participant.seekBar.progress.toString()
-            )
+            val percentage = participant.seekBar.progress
 
-            if (percentage <= BigDecimal.ZERO) {
+            if (percentage <= 0) {
                 Toast.makeText(
                     this,
                     "Each person must have a percentage above 0",
@@ -319,22 +313,24 @@ class CreateBillActivity : AppCompatActivity() {
                 return
             }
 
-            percentageTotal = percentageTotal.add(percentage)
+            percentageTotal += percentage
 
-            val amountOwed = total
-                .multiply(percentage)
-                .divide(BigDecimal("100"), 2, RoundingMode.HALF_UP)
+            val amountOwedCents = total
+                .multiply(BigDecimal(percentage))
+                .setScale(0, RoundingMode.HALF_UP)
+                .toLong()
 
-            participants.add(
-                ParticipantDraft(
-                    name,
-                    percentage,
-                    amountOwed
-                )
+            // Create a Participant object using its constructor
+            val person = Participant(
+                name,
+                percentage,
+                amountOwedCents
             )
+
+            participants.add(person)
         }
 
-        if (percentageTotal.compareTo(BigDecimal("100")) != 0) {
+        if (percentageTotal != 100) {
             Toast.makeText(
                 this,
                 "Percentages must add up to 100%",
@@ -351,7 +347,7 @@ class CreateBillActivity : AppCompatActivity() {
         for (person in participants) {
             Log.d(
                 "CreateBillActivity",
-                "${person.username}: ${person.percentage}% = $${person.amountOwed}"
+                "${person.name}: ${person.percentage}% = $${person.amountOwedCents / 100.0}"
             )
         }
 
