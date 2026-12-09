@@ -3,6 +3,7 @@ package com.example.terpsplit
 import android.os.Bundle
 import android.provider.Contacts
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
@@ -10,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.bumptech.glide.Glide
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -27,6 +29,7 @@ class ViewBillActivity : AppCompatActivity() {
     private lateinit var totalUnpaid: TextView
 
     private lateinit var participantTable: TableLayout
+    private lateinit var imageView: ImageView
 
     private var unpaidTotal = 0.0
 
@@ -51,6 +54,7 @@ class ViewBillActivity : AppCompatActivity() {
         totalUnpaid =findViewById(R.id.totalUnpaid)
 
         participantTable = findViewById(R.id.participantTable)
+        imageView =  findViewById(R.id.receiptImage)
 
 
         firebase = FirebaseFirestore.getInstance()
@@ -123,6 +127,11 @@ class ViewBillActivity : AppCompatActivity() {
 
 
                     totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
+
+                    //added ti retrieve image and display
+                    Glide.with(this)
+                        .load(bill.receiptReference)
+                        .into(imageView)
 
 
 

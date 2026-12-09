@@ -25,6 +25,13 @@ class FireBaseHelper {
                     onSuccess(bill)
                 }
         }
+
+    fun updateBill(bill: Bill) {
+
+        db.collection("Bills")
+            .document(bill.listKey)
+            .set(bill)
+    }
     fun checkBillKey(listKey: String) =
         db.collection("Bills")
             .document(listKey)

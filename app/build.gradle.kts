@@ -57,4 +57,5 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
 }
