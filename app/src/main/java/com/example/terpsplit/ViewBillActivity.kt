@@ -2,6 +2,8 @@ package com.example.terpsplit
 
 import android.os.Bundle
 import android.provider.Contacts
+import android.graphics.BitmapFactory
+import android.util.Base64
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TableLayout
@@ -14,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
+import org.w3c.dom.Text
 
 class ViewBillActivity : AppCompatActivity() {
 
@@ -30,6 +33,11 @@ class ViewBillActivity : AppCompatActivity() {
 
     private lateinit var participantTable: TableLayout
     private lateinit var imageView: ImageView
+
+    private lateinit var receiptImage : ImageView
+
+    private lateinit var receiptPlaceholder : TextView
+
 
     private var unpaidTotal = 0.0
 
@@ -56,6 +64,9 @@ class ViewBillActivity : AppCompatActivity() {
         participantTable = findViewById(R.id.participantTable)
         imageView =  findViewById(R.id.receiptImage)
 
+        receiptImage = findViewById(R.id.receiptImage)
+
+        receiptPlaceholder= findViewById(R.id.receiptPlaceholder)
 
         firebase = FirebaseFirestore.getInstance()
 
@@ -78,6 +89,28 @@ class ViewBillActivity : AppCompatActivity() {
                     billID.text = "Bill ID: " + listKey
 
                     billTotal.text = "Total Bill: $" + total
+
+
+                    var receiptReference = bill.receiptReference
+
+                    if(receiptReference != null) {
+                        var imageByte =
+                            Base64.decode(receiptReference, Base64.DEFAULT)
+
+                        var bitmap = BitmapFactory.decodeByteArray(
+                            imageByte, 0, imageByte.size
+                        )
+
+                        if (bitmap != null) {
+                            receiptImage.setImageBitmap(bitmap)
+
+                            receiptImage.visibility = android.view.View.VISIBLE
+                            receiptPlaceholder.visibility = android.view.View.GONE
+                        }
+                    }
+
+
+
 
                      unpaidTotal = 0.0
 
