@@ -1,9 +1,11 @@
 package com.example.terpsplit
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
+import android.util.Base64
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -20,6 +22,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -60,11 +63,6 @@ class CreateBillActivity : AppCompatActivity() {
         val seekBar: SeekBar
     )
 
-//    private data class ParticipantDraft(
-//        val username: String,
-//        val percentage: BigDecimal,
-//        val amountOwed: BigDecimal
-//    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -157,7 +155,33 @@ class CreateBillActivity : AppCompatActivity() {
             saveBill()
         }
     }
+    private fun getReceipt(): String? {
 
+        var bitmap = receiptBitmap
+
+        if (receiptUri != null) {
+            val input = contentResolver.openInputStream(receiptUri!!)
+            bitmap = BitmapFactory.decodeStream(input)
+            input?.close()
+        }
+
+        if (bitmap == null) {
+            return null
+        }
+
+        val output = ByteArrayOutputStream()
+
+        if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 50, output)) {
+            return null
+        }
+
+        val image = Base64.encodeToString(
+            output.toByteArray(),
+            Base64.NO_WRAP
+        )
+
+        return image
+    }
     private fun setupSeekBar(
         percentageInput: EditText,
         seekBar: SeekBar
@@ -351,10 +375,6 @@ class CreateBillActivity : AppCompatActivity() {
             return
         }
 
-        Log.d("CreateBillActivity", "Creator: $username")
-        Log.d("CreateBillActivity", "List key: $listKey")
-        Log.d("CreateBillActivity", "Description: $description")
-        Log.d("CreateBillActivity", "Total: $total")
 
         bill = Bill(
             listKey,
@@ -362,6 +382,7 @@ class CreateBillActivity : AppCompatActivity() {
             description,
             total.toDouble(),
             participants,
+            getReceipt()
         )
         fireBaseHelper.createBill(bill)
 
