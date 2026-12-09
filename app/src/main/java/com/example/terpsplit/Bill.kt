@@ -18,5 +18,5 @@ data class Participant(
     val name: String = "",
     val percentage: Int = 0,
     val amountOwedCents: Long = 0L,
-    val hasPaid: Boolean = false
+    var hasPaid: Boolean = false
 )

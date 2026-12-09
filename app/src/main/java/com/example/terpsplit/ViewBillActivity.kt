@@ -1,12 +1,36 @@
 package com.example.terpsplit
 
 import android.os.Bundle
+import android.provider.Contacts
+import android.widget.Button
+import android.widget.TableLayout
+import android.widget.TableRow
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.FirebaseFirestore
 
 class ViewBillActivity : AppCompatActivity() {
+
+
+    private lateinit var username: String
+    private lateinit var listKey: String
+
+    private lateinit var firebase: FirebaseFirestore
+    private lateinit var billDocument: DocumentReference
+
+    private lateinit var billID: TextView
+    private lateinit var billTotal: TextView
+    private lateinit var totalUnpaid: TextView
+
+    private lateinit var participantTable: TableLayout
+
+    private var unpaidTotal = 0.0
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -16,5 +40,123 @@ class ViewBillActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+
+        username = intent.getStringExtra("username").toString()
+        listKey = intent.getStringExtra("listKey").toString()
+
+
+        billID = findViewById(R.id.billID)
+        billTotal = findViewById(R.id.billTotal)
+        totalUnpaid =findViewById(R.id.totalUnpaid)
+
+        participantTable = findViewById(R.id.participantTable)
+
+
+        firebase = FirebaseFirestore.getInstance()
+
+        billDocument = firebase.collection("Bills").document(listKey)
+
+        billDocument.get().addOnSuccessListener { document ->
+            if(document.exists()) {
+
+
+                var bill= document.toObject(Bill::class.java)
+
+                if(bill != null ){
+
+
+                    var creatorName = bill.creatorName
+                    var total = bill.total
+
+
+
+                    billID.text = "Bill ID: " + listKey
+
+                    billTotal.text = "Total Bill: $" + total
+
+                     unpaidTotal = 0.0
+
+                    for (people in bill.participants) {
+
+                        var row = TableRow(this)
+
+                        var name = TextView(this)
+
+                        name.text = people.name
+
+                        var status = Button(this)
+
+
+                        if(people.hasPaid){
+                            status.text = "Paid"
+                            status.isEnabled = false
+                        }
+
+                        else {
+                            status.text= "Unpaid"
+
+                            if(username == creatorName) {
+                                status.isEnabled = true
+
+
+                                status.setOnClickListener {
+                                    updateButton(people, status, bill)
+                                }
+                            }
+                            else{
+                                status.isEnabled = false
+                            }
+
+                            unpaidTotal += people.amountOwedCents /100.00
+                        }
+
+                        var amount = TextView(this)
+                        amount.text = "$" + (people.amountOwedCents /100.00)
+
+                        row.addView(name)
+                        row.addView(status)
+                        row.addView(amount)
+
+                        participantTable.addView(row)
+                    }
+
+
+                    totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
+
+
+
+                }
+
+
+            }
+        }
+
+
+    }
+
+
+
+    private fun updateButton(people: Participant, status: Button, bill:Bill) {
+
+        people.hasPaid = true
+
+        status.isEnabled = false
+
+        billDocument.update("participants", bill.participants)
+            .addOnSuccessListener {
+
+
+                unpaidTotal -= people.amountOwedCents /100.00
+
+                totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
+                status.text ="Paid"
+
+            }.addOnFailureListener {
+
+                people.hasPaid = false
+                status.isEnabled = true
+            }
+
     }
 }

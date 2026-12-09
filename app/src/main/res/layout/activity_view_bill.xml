@@ -99,8 +99,8 @@
 
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Total Updaid: $0.00"
-            android:id="@+id/totalPaymentUpdateText"
+            android:text="Total Unpaid: $0.00"
+            android:id="@+id/totalUnpaid"
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp"
