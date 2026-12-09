@@ -1,7 +1,6 @@
 package com.example.terpsplit
 
 import android.os.Bundle
-import android.provider.Contacts
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.widget.Button
@@ -15,7 +14,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
-import org.w3c.dom.Text
 
 class ViewBillActivity : AppCompatActivity() {
 
@@ -124,7 +122,17 @@ class ViewBillActivity : AppCompatActivity() {
 
                         if(people.hasPaid){
                             status.text = "Paid"
-                            status.isEnabled = false
+
+
+                            if(username == creatorName){
+                                status.setOnClickListener {
+                                    status.isEnabled = true
+                                    updateAdd(people, status, bill)
+                                }
+                            }
+                            else {
+                                status.isEnabled = false
+                            }
                         }
 
                         else {
@@ -135,7 +143,7 @@ class ViewBillActivity : AppCompatActivity() {
 
 
                                 status.setOnClickListener {
-                                    updateButton(people, status, bill)
+                                    updateSubtract(people, status, bill)
                                 }
                             }
                             else{
@@ -171,11 +179,10 @@ class ViewBillActivity : AppCompatActivity() {
 
 
 
-    private fun updateButton(people: Participant, status: Button, bill:Bill) {
+    private fun updateSubtract(people: Participant, status: Button, bill:Bill) {
 
         people.hasPaid = true
 
-        status.isEnabled = false
 
         billDocument.update("participants", bill.participants)
             .addOnSuccessListener {
@@ -189,7 +196,28 @@ class ViewBillActivity : AppCompatActivity() {
             }.addOnFailureListener {
 
                 people.hasPaid = false
-                status.isEnabled = true
+            }
+
+    }
+
+
+    private fun updateAdd(people: Participant, status: Button, bill:Bill) {
+
+        people.hasPaid = false
+
+
+        billDocument.update("participants", bill.participants)
+            .addOnSuccessListener {
+
+
+                unpaidTotal += people.amountOwedCents /100.00
+
+                totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
+                status.text ="Paid"
+
+            }.addOnFailureListener {
+
+                people.hasPaid = false
             }
 
     }
