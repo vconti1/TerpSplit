@@ -83,4 +83,9 @@ class BillSplitter {
         }
         return participants
     }
+
+
+    fun centToDollars(amountCents: Long): Double {
+        return amountCents/100.0
+    }
 }

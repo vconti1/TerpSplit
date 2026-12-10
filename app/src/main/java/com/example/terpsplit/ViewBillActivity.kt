@@ -38,8 +38,10 @@ class ViewBillActivity : AppCompatActivity() {
 
     private lateinit var receiptPlaceholder : TextView
 
+    private val billSplitter = BillSplitter()
 
     private var unpaidTotal = 0.0
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,7 +128,7 @@ class ViewBillActivity : AppCompatActivity() {
 
                         if(people.hasPaid) {
                             status.text = "Paid"
-                            unpaidTotal -= (people.amountOwedCents / 100.0)
+                            unpaidTotal -= billSplitter.centToDollars(people.amountOwedCents)
                         }
                         else {
                             status.text = "Unpaid"
@@ -145,7 +147,7 @@ class ViewBillActivity : AppCompatActivity() {
                         }
 
                         var amount = TextView(this)
-                        amount.text = "$" + (people.amountOwedCents /100.00)
+                        amount.text = "$" + billSplitter.centToDollars(people.amountOwedCents)
 
                         name.setPadding(10, 15, 10, 15)
                         name.textSize = 14f
@@ -193,7 +195,7 @@ class ViewBillActivity : AppCompatActivity() {
             .addOnSuccessListener {
 
 
-                unpaidTotal -= people.amountOwedCents /100.00
+                unpaidTotal -= billSplitter.centToDollars(people.amountOwedCents)
 
                 totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
                 status.text ="Paid"
@@ -218,7 +220,7 @@ class ViewBillActivity : AppCompatActivity() {
             .addOnSuccessListener {
 
 
-                unpaidTotal += people.amountOwedCents /100.00
+                unpaidTotal += billSplitter.centToDollars(people.amountOwedCents)
 
                 totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
                 status.text ="Unpaid"
