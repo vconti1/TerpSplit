@@ -224,7 +224,7 @@ class CreateBillActivity : AppCompatActivity() {
             percentageProgressBar.progress = total
         }
 
-        allocationStatusText.text = "Total allocated: $total%"
+        allocationStatusText.text = "Total allocated: " + total + "%"
     }
 
     private fun addParticipantRow() {
@@ -363,7 +363,7 @@ class CreateBillActivity : AppCompatActivity() {
                 )
             )
 
-           // participants.add(person)
+            // participants.add(person)
         }
 
         if (percentageTotal != 100) {
@@ -388,14 +388,14 @@ class CreateBillActivity : AppCompatActivity() {
 
 
         for (person in participants) {
-            Log.d(
+            Log.w(
                 "CreateBillActivity",
-                "${person.name}: ${person.percentage}% = $${person.amountOwedCents / 100.0}"
+                person.name + ": " + person.percentage + "% = $" + (person.amountOwedCents / 100.0)
             )
         }
 
-        Log.d("CreateBillActivity", "Receipt URI: $receiptUri")
-        Log.d("CreateBillActivity", "Receipt bitmap: ${receiptBitmap != null}")
+        Log.w("CreateBillActivity", "Receipt URI: " + receiptUri)
+        Log.w("CreateBillActivity", "Receipt bitmap: " + (receiptBitmap != null))
 
         Toast.makeText(
             this,
