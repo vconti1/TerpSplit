@@ -399,7 +399,7 @@ class CreateBillActivity : AppCompatActivity() {
 
         Toast.makeText(
             this,
-            "Bill validated! Firebase is not connected yet.",
+            "Bill validated! Firebase Updated.",
             Toast.LENGTH_LONG
         ).show()
     }

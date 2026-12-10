@@ -1,7 +1,11 @@
 package com.example.terpsplit
 
 import android.os.Bundle
+import android.provider.Contacts
+import android.util.Log
+import android.view.View
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.util.Base64
 import android.widget.Button
 import android.widget.ImageView
@@ -28,6 +32,7 @@ class ViewBillActivity : AppCompatActivity() {
     private lateinit var billID: TextView
     private lateinit var billTotal: TextView
     private lateinit var totalUnpaid: TextView
+    private lateinit var totalPaid: TextView
 
     private lateinit var participantTable: TableLayout
     private lateinit var imageView: ImageView
@@ -60,7 +65,7 @@ class ViewBillActivity : AppCompatActivity() {
         totalUnpaid =findViewById(R.id.totalUnpaid)
 
         participantTable = findViewById(R.id.participantTable)
-        imageView =  findViewById(R.id.receiptImage)
+       // imageView =  findViewById(R.id.receiptImage)
 
         receiptImage = findViewById(R.id.receiptImage)
 
@@ -77,7 +82,6 @@ class ViewBillActivity : AppCompatActivity() {
                 var bill= document.toObject(Bill::class.java)
 
                 if(bill != null ){
-
 
                     var creatorName = bill.creatorName
                     var total = bill.total
@@ -146,6 +150,20 @@ class ViewBillActivity : AppCompatActivity() {
                         var amount = TextView(this)
                         amount.text = "$" + (people.amountOwedCents /100.00)
 
+                        name.setPadding(10, 15, 10, 15)
+                        name.textSize = 14f
+                        name.setTextColor(Color.BLACK)
+
+
+                        status.setPadding(10, 15, 10, 15)
+                        status.textSize = 14f
+                        status.setTextColor(Color.BLACK)
+
+
+                        amount.setPadding(10, 15, 10, 15)
+                        amount.textSize = 14f
+                        amount.setTextColor(Color.BLACK)
+
                         row.addView(name)
                         row.addView(status)
                         row.addView(amount)
@@ -155,12 +173,6 @@ class ViewBillActivity : AppCompatActivity() {
 
 
                     totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
-
-                    //added ti retrieve image and display
-                    Glide.with(this)
-                        .load(bill.receiptReference)
-                        .into(imageView)
-
 
 
                 }
@@ -217,7 +229,7 @@ class ViewBillActivity : AppCompatActivity() {
 
             }.addOnFailureListener {
 
-                people.hasPaid = false
+                people.hasPaid = true //was false
                 status.isEnabled = true
             }
 
