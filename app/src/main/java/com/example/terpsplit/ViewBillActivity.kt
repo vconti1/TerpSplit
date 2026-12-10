@@ -110,7 +110,7 @@ class ViewBillActivity : AppCompatActivity() {
 
 
 
-                     unpaidTotal = 0.0
+                     unpaidTotal = total
 
                     for (people in bill.participants) {
 
@@ -125,11 +125,12 @@ class ViewBillActivity : AppCompatActivity() {
 
                         if(people.hasPaid) {
                             status.text = "Paid"
+                            unpaidTotal -= (people.amountOwedCents / 100.0)
                         }
                         else {
                             status.text = "Unpaid"
-                            unpaidTotal += people.amountOwedCents / 100.0
                         }
+
                         if(username== creatorName) {
                             status.setOnClickListener {
                                 if (people.hasPaid) {
