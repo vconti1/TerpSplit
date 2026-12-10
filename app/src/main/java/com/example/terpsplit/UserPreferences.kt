@@ -4,8 +4,7 @@ import android.content.Context
 
 class UserPreferences(context: Context) {
 
-    private val preferences =
-        context.getSharedPreferences("terpsplit_preferences", Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences("terpsplit_preferences", Context.MODE_PRIVATE)
 
     fun getUsername(): String {
         return preferences.getString("username", "") ?: ""

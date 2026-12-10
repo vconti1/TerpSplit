@@ -93,17 +93,11 @@ class CreateBillActivity : AppCompatActivity() {
 
         saveBillButton = findViewById(R.id.saveBillButton)
 
-        val firstUsername = findViewById<EditText>(
-            R.id.participantUsernameInput
-        )
+        val firstUsername = findViewById<EditText>(R.id.participantUsernameInput)
 
-        val firstPercentage = findViewById<EditText>(
-            R.id.participantPercentageInput
-        )
+        val firstPercentage = findViewById<EditText>(R.id.participantPercentageInput)
 
-        val firstSeekBar = findViewById<SeekBar>(
-            R.id.participantPercentageSeekBar
-        )
+        val firstSeekBar = findViewById<SeekBar>(R.id.participantPercentageSeekBar)
 
         firstPercentage.isFocusable = false
         firstPercentage.isClickable = false
@@ -175,17 +169,11 @@ class CreateBillActivity : AppCompatActivity() {
             return null
         }
 
-        val image = Base64.encodeToString(
-            output.toByteArray(),
-            Base64.NO_WRAP
-        )
+        val image = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
 
         return image
     }
-    private fun setupSeekBar(
-        percentageInput: EditText,
-        seekBar: SeekBar
-    ) {
+    private fun setupSeekBar(percentageInput: EditText, seekBar: SeekBar) {
 
         percentageInput.setText(seekBar.progress.toString())
 
@@ -250,17 +238,9 @@ class CreateBillActivity : AppCompatActivity() {
         seekBar.max = 100
         seekBar.progress = 0
 
-        val usernameParams = LinearLayout.LayoutParams(
-            0,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            2f
-        )
+        val usernameParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f)
 
-        val percentageParams = LinearLayout.LayoutParams(
-            0,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            1f
-        )
+        val percentageParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
 
         percentageParams.marginStart = dp(10)
 
