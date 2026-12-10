@@ -54,6 +54,8 @@ class CreateBillActivity : AppCompatActivity() {
     private var receiptUri: Uri? = null
     private var receiptBitmap: Bitmap? = null
 
+    private val billSplitter = BillSplitter()
+
     private lateinit var galleryLauncher: ActivityResultLauncher<String>
     private lateinit var cameraLauncher: ActivityResultLauncher<Void?>
 
@@ -370,7 +372,7 @@ class CreateBillActivity : AppCompatActivity() {
         for (person in participants) {
             Log.w(
                 "CreateBillActivity",
-                person.name + ": " + person.percentage + "% = $" + (person.amountOwedCents / 100.0)
+                person.name + ": " + person.percentage + "% = $" + (billSplitter.centToDollars(person.amountOwedCents))
             )
         }
 
