@@ -123,37 +123,23 @@ class ViewBillActivity : AppCompatActivity() {
                         var status = Button(this)
 
 
-                        if(people.hasPaid){
+                        if(people.hasPaid) {
                             status.text = "Paid"
-
-
-                            if(username == creatorName){
-                                status.setOnClickListener {
-                                    status.isEnabled = true
-                                    updateAdd(people, status, bill)
-                                }
-                            }
-                            else {
-                                status.isEnabled = false
-                            }
                         }
-
                         else {
-                            status.text= "Unpaid"
-
-                            if(username == creatorName) {
-                                status.isEnabled = true
-
-
-                                status.setOnClickListener {
+                            status.text = "Unpaid"
+                            unpaidTotal += people.amountOwedCents / 100.0
+                        }
+                        if(username== creatorName) {
+                            status.setOnClickListener {
+                                if (people.hasPaid) {
+                                    updateAdd(people, status, bill)
+                                } else {
                                     updateSubtract(people, status, bill)
                                 }
                             }
-                            else{
-                                status.isEnabled = false
-                            }
-
-                            unpaidTotal += people.amountOwedCents /100.00
+                        } else {
+                            status.isEnabled = false
                         }
 
                         var amount = TextView(this)
@@ -190,6 +176,7 @@ class ViewBillActivity : AppCompatActivity() {
     private fun updateSubtract(people: Participant, status: Button, bill:Bill) {
 
         people.hasPaid = true
+        status.isEnabled =false
 
 
         billDocument.update("participants", bill.participants)
@@ -200,10 +187,12 @@ class ViewBillActivity : AppCompatActivity() {
 
                 totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
                 status.text ="Paid"
+                status.isEnabled = true
 
             }.addOnFailureListener {
 
                 people.hasPaid = false
+                status.isEnabled= true
             }
 
     }
@@ -212,6 +201,7 @@ class ViewBillActivity : AppCompatActivity() {
     private fun updateAdd(people: Participant, status: Button, bill:Bill) {
 
         people.hasPaid = false
+        status.isEnabled = false
 
 
         billDocument.update("participants", bill.participants)
@@ -221,11 +211,13 @@ class ViewBillActivity : AppCompatActivity() {
                 unpaidTotal += people.amountOwedCents /100.00
 
                 totalUnpaid.text = "Total Unpaid: $" + unpaidTotal
-                status.text ="Paid"
+                status.text ="Unpaid"
+                status.isEnabled = true
 
             }.addOnFailureListener {
 
                 people.hasPaid = false
+                status.isEnabled = true
             }
 
     }
