@@ -101,7 +101,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Add Participant"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:backgroundTint="@color/MDRed"/>
 
         <TextView
             android:id="@+id/allocationStatusText"
@@ -157,14 +158,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Add Receipt"
-            android:layout_marginBottom="24dp" />
+            android:layout_marginBottom="24dp"
+            android:backgroundTint="@color/MDGold"/>
 
         <Button
             android:id="@+id/saveBillButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Save Bill"
-            android:textSize="16sp" />
+            android:textSize="16sp"
+            android:backgroundTint="@color/MDRed"/>
 
     </LinearLayout>
 
